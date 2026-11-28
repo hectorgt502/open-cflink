@@ -22,6 +22,8 @@ class AaReceiver(
 ) {
     companion object {
         const val PORT = 5288
+        /** Android Auto 17.4+ "Head unit server" (AA developer settings) listens here. */
+        const val HU_SERVER_PORT = 5277
     }
 
     @Volatile private var running = false
@@ -66,6 +68,10 @@ class AaReceiver(
         registerNsd()
 
         acceptThread = thread(name = "aa-accept", isDaemon = true) { acceptLoop() }
+        // AA 17.4+ no longer lets other apps start WirelessStartupActivity ("not exported").
+        // Instead, dial AA's own head unit server on 127.0.0.1:5277 (technique from
+        // headunit-revived SelfLauncherV17_4). Requires "Start head unit server" in AA dev settings.
+        thread(name = "aa-hu-server", isDaemon = true) { dialHeadunitServer() }
         // Self-mode (launching Google Android Auto) is triggered by MainActivity from the
         // foreground, via AaSelfMode.trigger(), to satisfy background-activity-launch rules.
     }
@@ -88,6 +94,26 @@ class AaReceiver(
         acceptThread?.interrupt(); acceptThread = null
         AaLog.sink = null
         log("[AA] receiver stopped")
+    }
+
+    private fun dialHeadunitServer() {
+        // ~20 s window: AA's server may still be starting, and the legacy route may win first.
+        repeat(20) { attempt ->
+            if (!running || transport != null) return
+            try {
+                val sock = Socket()
+                sock.connect(java.net.InetSocketAddress("127.0.0.1", HU_SERVER_PORT), 1000)
+                if (transport != null) { try { sock.close() } catch (_: Exception) {}; return }
+                log("[AA] <<< connected to Android Auto head unit server 127.0.0.1:$HU_SERVER_PORT")
+                handleConnection(sock)
+                return
+            } catch (e: Exception) {
+                if (attempt == 0) log("[AA] head unit server :$HU_SERVER_PORT not reachable yet (${e.message}) — " +
+                    "enable 'Start head unit server' in Android Auto developer settings")
+            }
+            try { Thread.sleep(1000) } catch (_: InterruptedException) { return }
+        }
+        if (transport == null) log("[AA] head unit server :$HU_SERVER_PORT never answered")
     }
 
     private fun acceptLoop() {
