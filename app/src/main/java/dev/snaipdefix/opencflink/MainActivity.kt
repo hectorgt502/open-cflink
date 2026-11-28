@@ -691,6 +691,11 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, ReportActivity::class.java))
         }
         findViewById<MaterialButton>(R.id.btn_share_log).setOnClickListener { shareLog() }
+        findViewById<MaterialButton>(R.id.btn_copy_log).setOnClickListener {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("OpenCFLink log", LogBus.snapshot()))
+            Toast.makeText(this, "Log copied", Toast.LENGTH_SHORT).show()
+        }
         findViewById<MaterialButton>(R.id.btn_clear).setOnClickListener {
             LogBus.clear()
             logView.text = ""

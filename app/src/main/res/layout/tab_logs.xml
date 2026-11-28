@@ -43,6 +43,15 @@
         <Space android:layout_width="6dp" android:layout_height="wrap_content" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_copy_log"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Copy" />
+
+        <Space android:layout_width="6dp" android:layout_height="wrap_content" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_clear"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"

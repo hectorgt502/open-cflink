@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [ aa-17.4-headunit-server ]
+    branches: [ aa-17.4-headunit-server, aa18-v013 ]
   workflow_dispatch:
 
 permissions:
