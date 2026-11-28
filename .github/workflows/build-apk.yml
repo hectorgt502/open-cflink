@@ -5,6 +5,9 @@ on:
     branches: [ aa-17.4-headunit-server ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,3 +28,10 @@ jobs:
         with:
           name: opencflink-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+      - name: Publish APK as a release (direct download on the phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: aa18-build-${{ github.run_number }}
+          name: OpenCFLink AA 18 test build ${{ github.run_number }}
+          prerelease: true
+          files: app/build/outputs/apk/debug/*.apk
